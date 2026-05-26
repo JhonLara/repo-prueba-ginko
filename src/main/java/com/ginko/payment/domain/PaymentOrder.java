@@ -36,6 +36,9 @@ public class PaymentOrder {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private LocalDateTime dueDate;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PaymentOrderStatus status;
@@ -46,11 +49,12 @@ public class PaymentOrder {
     protected PaymentOrder() {
     }
 
-    public PaymentOrder(Provider provider, BigDecimal amount, String concept) {
+    public PaymentOrder(Provider provider, BigDecimal amount, String concept, LocalDateTime dueDate) {
         this.provider = provider;
         this.amount = amount;
         this.concept = concept;
         this.createdAt = LocalDateTime.now();
+        this.dueDate = dueDate == null ? this.createdAt.plusDays(7) : dueDate;
         this.status = PaymentOrderStatus.DRAFT;
     }
 
@@ -72,6 +76,10 @@ public class PaymentOrder {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getDueDate() {
+        return dueDate;
     }
 
     public PaymentOrderStatus getStatus() {

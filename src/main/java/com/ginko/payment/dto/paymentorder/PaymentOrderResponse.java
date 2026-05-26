@@ -12,6 +12,7 @@ public record PaymentOrderResponse(
         BigDecimal amount,
         String concept,
         LocalDateTime createdAt,
+        LocalDateTime dueDate,
         PaymentOrderStatus status
 ) {
 
@@ -23,6 +24,7 @@ public record PaymentOrderResponse(
                 paymentOrder.getAmount(),
                 paymentOrder.getConcept(),
                 paymentOrder.getCreatedAt(),
+                paymentOrder.getDueDate(),
                 paymentOrder.getStatus()
         );
     }

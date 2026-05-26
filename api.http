@@ -44,7 +44,20 @@ Content-Type: application/json
 {
   "providerId": 1,
   "amount": 1500000.00,
-  "concept": "Pago de servicios profesionales"
+  "concept": "Pago de servicios profesionales",
+  "dueDate": "2026-12-31T23:59:59"
+}
+
+### Create payment order with idempotency key
+POST {{baseUrl}}/api/payment-orders
+Content-Type: application/json
+Idempotency-Key: order-abc-123
+
+{
+  "providerId": 1,
+  "amount": 2500000.00,
+  "concept": "Pago idempotente de servicios",
+  "dueDate": "2026-12-31T23:59:59"
 }
 
 ### List payment orders
@@ -55,6 +68,9 @@ GET {{baseUrl}}/api/payment-orders?status=DRAFT&providerId=1&page=0&size=10
 
 ### Get payment order by id
 GET {{baseUrl}}/api/payment-orders/1
+
+### List payment orders due soon
+GET {{baseUrl}}/api/payment-orders/due-soon?days=7&page=0&size=10
 
 ### Approve payment order
 PATCH {{baseUrl}}/api/payment-orders/1/status

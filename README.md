@@ -71,6 +71,7 @@ mvn test
 - `POST /api/payment-orders`: crear orden de pago.
 - `GET /api/payment-orders`: listar órdenes con paginación y filtros opcionales por estado y proveedor.
 - `GET /api/payment-orders/{id}`: consultar orden por identificador.
+- `GET /api/payment-orders/due-soon`: listar órdenes próximas a vencer.
 - `PATCH /api/payment-orders/{id}/status`: transicionar estado de una orden.
 - `GET /api/payment-orders/reports/paid-total`: reporte agregado de total pagado por proveedor en rango de fechas.
 
@@ -90,6 +91,7 @@ Hay ejemplos listos en el archivo `api.http`.
 - Solo se pueden crear órdenes para proveedores `ACTIVE`.
 - El monto debe ser mayor que cero.
 - El concepto es obligatorio y tiene máximo 250 caracteres.
+- Si no se envía fecha de vencimiento, la orden vence 7 días después de su creación.
 - Toda orden se crea inicialmente en estado `DRAFT`.
 - Transiciones válidas:
   - `DRAFT` -> `APPROVED`
@@ -149,9 +151,17 @@ Se usa H2 porque es la opción preferida en el enunciado y permite ejecutar la p
 
 Se implementó el reporte de total pagado por proveedor en un rango de fechas como funcionalidad adicional de prioridad media.
 
-### Concurrencia básica
+### Órdenes próximas a vencer
 
-La entidad `PaymentOrder` incluye `@Version` para habilitar bloqueo optimista en actualizaciones concurrentes.
+Se implementó el endpoint de órdenes próximas a vencer. La regla definida es: una orden está próxima a vencer si se encuentra en estado `DRAFT` o `APPROVED` y su `dueDate` está entre la fecha actual y la fecha actual más el número de días indicado en el parámetro `days`.
+
+### Idempotencia en creación de órdenes
+
+Se implementó idempotencia mediante el header `Idempotency-Key` en `POST /api/payment-orders`. Si una solicitud se repite con la misma llave, la API retorna la orden ya creada en lugar de crear una duplicada.
+
+### Concurrencia en transición de órdenes
+
+La entidad `PaymentOrder` incluye `@Version` para habilitar bloqueo optimista en actualizaciones concurrentes. Los conflictos de concurrencia se responden como `409 Conflict`.
 
 ## Pruebas incluidas
 
@@ -160,7 +170,4 @@ La entidad `PaymentOrder` incluye `@Version` para habilitar bloqueo optimista en
 
 ## Pendientes o mejoras posibles
 
-- Idempotencia en creación de órdenes mediante header `Idempotency-Key`.
-- Endpoint de órdenes próximas a vencer con regla de negocio documentada.
-- Manejo explícito de errores de concurrencia optimista con respuesta HTTP específica.
 - Datos iniciales de ejemplo mediante perfil local.
