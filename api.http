@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:8080
+
+### Create provider
+POST {{baseUrl}}/api/providers
+Content-Type: application/json
+
+{
+  "name": "Proveedor Activo S.A.S.",
+  "taxIdentificationNumber": "900123456-1",
+  "email": "contacto@proveedor.com"
+}
+
+### List providers
+GET {{baseUrl}}/api/providers?page=0&size=10
+
+### List active providers
+GET {{baseUrl}}/api/providers?status=ACTIVE&page=0&size=10
+
+### Get provider by id
+GET {{baseUrl}}/api/providers/1
+
+### Update provider
+PUT {{baseUrl}}/api/providers/1
+Content-Type: application/json
+
+{
+  "name": "Proveedor Actualizado S.A.S.",
+  "taxIdentificationNumber": "900123456-1",
+  "email": "actualizado@proveedor.com"
+}
+
+### Change provider status
+PATCH {{baseUrl}}/api/providers/1/status
+Content-Type: application/json
+
+{
+  "status": "ACTIVE"
+}
+
+### Create payment order
+POST {{baseUrl}}/api/payment-orders
+Content-Type: application/json
+
+{
+  "providerId": 1,
+  "amount": 1500000.00,
+  "concept": "Pago de servicios profesionales"
+}
+
+### List payment orders
+GET {{baseUrl}}/api/payment-orders?page=0&size=10
+
+### List payment orders by status and provider
+GET {{baseUrl}}/api/payment-orders?status=DRAFT&providerId=1&page=0&size=10
+
+### Get payment order by id
+GET {{baseUrl}}/api/payment-orders/1
+
+### Approve payment order
+PATCH {{baseUrl}}/api/payment-orders/1/status
+Content-Type: application/json
+
+{
+  "status": "APPROVED"
+}
+
+### Mark payment order as paid
+PATCH {{baseUrl}}/api/payment-orders/1/status
+Content-Type: application/json
+
+{
+  "status": "PAID"
+}
+
+### Paid total report
+GET {{baseUrl}}/api/payment-orders/reports/paid-total?providerId=1&from=2026-01-01T00:00:00&to=2026-12-31T23:59:59
